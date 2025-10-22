@@ -1,0 +1,242 @@
+[
+    {
+      "id": "q1_business_model",
+      "question": "What is your company's current business model?",
+      "options": [
+        "B2B but want to get into B2G",
+        "Both B2B and B2G",
+        "B2G only",
+        "B2B only"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q2_prime_contractor",
+      "question": "If B2G, have you been the prime contractor before?",
+      "options": [
+        "Yes, multiple times",
+        "Yes, once",
+        "No, but we've been a subcontractor",
+        "We're not currently B2G"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q3_company_sells",
+      "question": "What does your company sell?",
+      "options": [],
+      "type": "text"
+    },
+    {
+      "id": "q4_arr",
+      "question": "What is your annual recurring revenue (ARR)?",
+      "options": [
+        "Less than $1 million",
+        "$1-5 million",
+        "$5-15 million",
+        "$15 million+"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q5_employees",
+      "question": "How many employees does your company have?",
+      "options": [
+        "Less than 5",
+        "5-20",
+        "20-50",
+        "50-100",
+        "100+"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q6_crm",
+      "question": "Does your company have a CRM and sales pipeline platform? If so, which one?",
+      "options": [
+        "Salesforce",
+        "HubSpot",
+        "Manual (using Excel or Google Sheets)",
+        "We don't have a CRM",
+        "Other"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q7_proposal_workflow",
+      "question": "Do you have a repeatable proposal workflow in place to bid for and win contracts?",
+      "options": ["Yes", "No", "Working on it"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q8_proposal_templates",
+      "question": "If yes, does your workflow include standardized templates with custom, foundational text ready for each potential proposal?",
+      "options": ["Yes", "No", "N/A"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q9_certifications",
+      "question": "Do you currently hold any certifications? (e.g., ISO 9001, ISO 27001, CMMI, CMMC)",
+      "options": [],
+      "type": "text"
+    },
+    {
+      "id": "q10_set_asides",
+      "question": "Do you currently hold any set-asides? (e.g., Total Small Business, HUBZone, WOSB, EDWOSB, VOSB, SDVOSB, Tribal or ANC, 8(a) Program)",
+      "options": [],
+      "type": "text"
+    },
+    {
+      "id": "q11_compliance",
+      "question": "How do you currently manage compliance with government regulations and standards? (e.g., DCAA, NIST, CMMC, FAR/DFAR)",
+      "options": [
+        "Manage internally",
+        "Outsource to service vendors",
+        "Hybrid (some internal, some outsourced)",
+        "Not currently managing"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q12_sam_registered",
+      "question": "Is your company registered with SAM.gov?",
+      "options": ["Yes", "No", "In progress"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q13_market_intelligence",
+      "question": "Do you currently use any market intelligence platforms other than SAM.gov? (e.g., Federal Compass, HigherGov, GovWin, BGOV, etc.)",
+      "options": [],
+      "type": "text"
+    },
+    {
+      "id": "q14_dsbs_listed",
+      "question": "Is your company listed in the Dynamic Small Business Search (DSBS) database?",
+      "options": ["Yes", "No", "Not sure"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q15_growth_plan",
+      "question": "Do you currently have a plan for growth or scaling within GovCon?",
+      "options": ["Yes", "No", "Developing one"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q16_strategic_review",
+      "question": "If yes, how often do you review and update your strategic plan?",
+      "options": [
+        "Monthly",
+        "Quarterly",
+        "Annually",
+        "Never – once we created it, we forgot about it",
+        "N/A"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q17_growth_stagnation",
+      "question": "What do you think is the main thing stagnating your growth?",
+      "options": [
+        "Getting started in GovCon",
+        "Effective sales/proposal process",
+        "Proposal writing & quality",
+        "Limited internal resources",
+        "Other"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q18_capability_statement",
+      "question": "Do you currently have a company capability statement?",
+      "options": ["Yes", "No", "Working on it"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q19_weaknesses",
+      "question": "What are your strategic weaknesses?",
+      "options": [
+        "Limited-to-no decision-maker relationships",
+        "Lack of past performance",
+        "Gaps in growth team experience",
+        "No GovCon market presence",
+        "Multiple of the above"
+      ],
+      "type": "multiple_choice"
+    },
+    {
+      "id": "q20_measure_progress",
+      "question": "How do you measure your growth progress?",
+      "options": [
+        "Opportunity conversion rate in pipeline",
+        "Monthly/Annual Recurring Revenue (M/ARR)",
+        "Employee growth rate",
+        "All of the above",
+        "We don't measure our progress"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q21_usp",
+      "question": "Do you have a USP (Unique Selling Proposition) that sets you apart from the competition?",
+      "options": ["Yes", "No", "Working on defining it"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q22_procurement_events",
+      "question": "In the last year, have you attended any procurement events where potential customers and buyers were in attendance?",
+      "options": [
+        "Yes, and made new connections",
+        "Yes, but didn't make any new connections",
+        "No"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q23_target_clients",
+      "question": "Do you know the primary clients/agencies and specific departments where you are targeting for growth?",
+      "options": ["Yes", "No", "Partially"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q24_decision_makers",
+      "question": "If yes, have you identified the primary decision-makers within those agencies and departments?",
+      "options": ["Yes", "No", "N/A"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q25_strategic_alliances",
+      "question": "Do you have any strategic alliances with other businesses that already have government contracts?",
+      "options": ["Yes", "No", "In discussion"],
+      "type": "single_choice"
+    },
+    {
+      "id": "q26_marketing_channels",
+      "question": "What are your current marketing channels? (Check all that apply)",
+      "options": [
+        "Networking/events within the space",
+        "Strategic alliances with other GovCon businesses",
+        "LinkedIn",
+        "Other social media platforms",
+        "Professional or industry organizations",
+        "Product partners / Original Equipment Manufacturers (OEMs)",
+        "None"
+      ],
+      "type": "multiple_choice"
+    },
+    {
+      "id": "q27_testimonials",
+      "question": "Do you have any customer testimonials or case studies showcasing your product or service successes?",
+      "options": [
+        "Yes",
+        "No, but we can get them from our clients",
+        "No"
+      ],
+      "type": "single_choice"
+    },
+    {
+      "id": "q28_bd_experience",
+      "question": "Does your organization have previous business development experience specifically pursuing government contracts?",
+      "options": ["Yes", "No", "Limited"],
+      "type": "single_choice"
+    }
+  ]

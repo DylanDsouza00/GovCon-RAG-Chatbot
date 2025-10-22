@@ -1,0 +1,118 @@
+[
+  {
+    "question": "What is SAM.gov and why do I need to register?",
+    "answer": "SAM.gov (System for Award Management) is the official U.S. government system that consolidates federal procurement systems. Registration is mandatory for any business wanting to bid on federal contracts. It's free and must be renewed annually.",
+    "category": "registration",
+    "source": "sam.gov",
+    "keywords": [
+      "SAM.gov",
+      "registration",
+      "federal contracts"
+    ]
+  },
+  {
+    "question": "What certifications are important for government contracting?",
+    "answer": "Key certifications include ISO 9001 (quality management), ISO 27001 (information security), CMMI (process improvement), and CMMC (cybersecurity for DoD). The specific certifications needed depend on your industry and target contracts.",
+    "category": "certifications",
+    "source": "internal",
+    "keywords": [
+      "certifications",
+      "ISO",
+      "CMMI",
+      "CMMC"
+    ]
+  },
+  {
+    "question": "What are set-asides in government contracting?",
+    "answer": "Set-asides are contracts reserved for specific types of small businesses including: Small Business, HUBZone, WOSB/EDWOSB (women-owned), VOSB/SDVOSB (veteran-owned), 8(a) Program, and Tribal/ANC businesses. Each has specific eligibility requirements.",
+    "category": "set-asides",
+    "source": "sba.gov",
+    "keywords": [
+      "set-asides",
+      "small business",
+      "HUBZone",
+      "8(a)"
+    ]
+  },
+  {
+    "question": "How do I create a capability statement?",
+    "answer": "A capability statement is a one-page marketing document showcasing your qualifications. Include: company overview, core competencies, past performance, differentiators, UEI, CAGE code, NAICS codes, certifications, and contact information.",
+    "category": "marketing",
+    "source": "internal",
+    "keywords": [
+      "capability statement",
+      "marketing",
+      "NAICS"
+    ]
+  },
+  {
+    "question": "Where can I find government contracting opportunities?",
+    "answer": "Primary sources: SAM.gov Contract Opportunities (free), agency forecast schedules, GSA eBuy, and market intelligence platforms like Federal Compass, HigherGov, GovWin, and BGOV. The DSBS database also helps agencies find small businesses.",
+    "category": "opportunities",
+    "source": "multiple",
+    "keywords": [
+      "opportunities",
+      "SAM.gov",
+      "contracts",
+      "solicitations"
+    ]
+  },
+  {
+    "question": "What is the difference between a prime contractor and subcontractor?",
+    "answer": "A prime contractor holds the direct contract with the government and has overall responsibility. A subcontractor works under the prime on specific portions. Many businesses start as subcontractors to gain experience before pursuing prime contracts.",
+    "category": "contracting-basics",
+    "source": "internal",
+    "keywords": [
+      "prime contractor",
+      "subcontractor",
+      "teaming"
+    ]
+  },
+  {
+    "question": "What are NAICS codes?",
+    "answer": "NAICS (North American Industry Classification System) codes classify business activities. They determine which contracts you can bid on and your small business size standards. You can have multiple codes, but your primary code defines your small business status.",
+    "category": "registration",
+    "source": "census.gov",
+    "keywords": [
+      "NAICS",
+      "codes",
+      "classification",
+      "size standards"
+    ]
+  },
+  {
+    "question": "How important is past performance?",
+    "answer": "Past performance is critically important, often weighted at 30-40% in evaluations. If you lack government past performance, leverage commercial work, pursue smaller contracts, or partner with experienced firms through teaming agreements.",
+    "category": "past-performance",
+    "source": "internal",
+    "keywords": [
+      "past performance",
+      "evaluation",
+      "experience"
+    ]
+  },
+  {
+    "question": "What is DCAA compliance?",
+    "answer": "DCAA (Defense Contract Audit Agency) compliance means maintaining accounting systems that meet federal standards. Requirements include proper timekeeping, job costing, indirect cost allocation, and FAR compliance. Required for cost-reimbursable contracts.",
+    "category": "compliance",
+    "source": "dcaa.mil",
+    "keywords": [
+      "DCAA",
+      "compliance",
+      "accounting",
+      "FAR"
+    ]
+  },
+  {
+    "question": "What CRM should I use for government contracting?",
+    "answer": "Popular options: Salesforce (most robust), HubSpot (good for small businesses), Deltek CRM (GovCon-specific), and Unanet. Essential features include opportunity pipeline tracking, relationship management, capture management, and reporting.",
+    "category": "tools",
+    "source": "internal",
+    "keywords": [
+      "CRM",
+      "tools",
+      "Salesforce",
+      "pipeline"
+    ]
+  }
+]
