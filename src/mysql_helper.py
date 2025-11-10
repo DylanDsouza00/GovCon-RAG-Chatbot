@@ -85,6 +85,16 @@ class MySQLHelper:
                 ) ENGINE=InnoDB
                 """
             )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS user_assessment_completion (
+                    user_id INT PRIMARY KEY,
+                    is_completed TINYINT(1) NOT NULL DEFAULT 0,
+                    completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                ) ENGINE=InnoDB
+                """
+            )
             conn.commit()
         finally:
             try:
@@ -128,7 +138,7 @@ class MySQLHelper:
             cur.close()
             conn.close()
 
-    def mark_assessment_completed(self, token: str):
+    def mark_assessment_completed(self, token: str, user_id: Optional[int] = None):
         conn = self._get_conn()
         try:
             cur = conn.cursor()
@@ -142,6 +152,8 @@ class MySQLHelper:
                 (user_token_id,),
             )
             conn.commit()
+            if user_id is not None:
+                self._mark_user_completion(conn, user_id)
         finally:
             cur.close()
             conn.close()
@@ -226,6 +238,120 @@ class MySQLHelper:
                 (user_id, question_id, answer),
             )
             conn.commit()
+        finally:
+            cur.close(); conn.close()
+
+    def get_user_assessment_responses(self, user_id: int) -> List[Dict[str, str]]:
+        conn = self._get_conn()
+        try:
+            cur = conn.cursor(dictionary=True)
+            cur.execute(
+                """
+                SELECT question_id, answer, answered_at
+                FROM user_assessment_responses
+                WHERE user_id=%s
+                ORDER BY answered_at ASC, id ASC
+                """,
+                (user_id,),
+            )
+            return cur.fetchall()
+        finally:
+            cur.close(); conn.close()
+
+    def get_user(self, user_id: int) -> Optional[Dict]:
+        conn = self._get_conn()
+        try:
+            cur = conn.cursor(dictionary=True)
+            cur.execute(
+                "SELECT id, email, first_name, last_name, created_at FROM users WHERE id=%s",
+                (user_id,),
+            )
+            return cur.fetchone()
+        finally:
+            cur.close(); conn.close()
+
+    def get_dashboard_stats(self) -> Dict[str, int]:
+        conn = self._get_conn()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT COUNT(*) FROM users")
+            total_users = cur.fetchone()[0]
+
+            cur.execute(
+                """
+                SELECT COUNT(*)
+                FROM assessment_status
+                WHERE is_completed = 1
+                """
+            )
+            completed_assessments = cur.fetchone()[0]
+
+            cur.execute("SELECT COUNT(*) FROM user_assessment_responses")
+            total_answers = cur.fetchone()[0]
+
+            cur.execute("SELECT COUNT(*) FROM user_sessions")
+            total_sessions = cur.fetchone()[0]
+
+            return {
+                "total_users": total_users,
+                "completed_assessments": completed_assessments,
+                "total_answers": total_answers,
+                "total_sessions": total_sessions,
+            }
+        finally:
+            cur.close(); conn.close()
+
+    def get_recent_users(self, limit: int = 5) -> List[Dict]:
+        conn = self._get_conn()
+        try:
+            cur = conn.cursor(dictionary=True)
+            cur.execute(
+                """
+                SELECT id, email, first_name, last_name, created_at
+                FROM users
+                ORDER BY created_at DESC
+                LIMIT %s
+                """,
+                (limit,),
+            )
+            return cur.fetchall()
+        finally:
+            cur.close(); conn.close()
+
+    def _mark_user_completion(self, conn, user_id: int):
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO user_assessment_completion (user_id, is_completed, completed_at)
+            VALUES (%s, 1, NOW())
+            ON DUPLICATE KEY UPDATE is_completed=VALUES(is_completed), completed_at=VALUES(completed_at)
+            """,
+            (user_id,),
+        )
+        conn.commit()
+        cur.close()
+
+    def mark_user_completion(self, user_id: int):
+        conn = self._get_conn()
+        try:
+            self._mark_user_completion(conn, user_id)
+        finally:
+            conn.close()
+
+    def is_user_assessment_completed(self, user_id: int) -> bool:
+        conn = self._get_conn()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                """
+                SELECT is_completed
+                FROM user_assessment_completion
+                WHERE user_id=%s
+                """,
+                (user_id,),
+            )
+            row = cur.fetchone()
+            return bool(row[0]) if row else False
         finally:
             cur.close(); conn.close()
 

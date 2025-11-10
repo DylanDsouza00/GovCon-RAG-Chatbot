@@ -6,6 +6,7 @@ from typing import List, Dict, Optional
 from datetime import datetime
 from .config import Config
 from .data_processor import DataProcessor
+import json
 
 class GovConRAGChatbot:
     """Advanced RAG Chatbot for Government Contracting FAQs"""
@@ -267,3 +268,179 @@ Be specific and actionable based on their profile. Don't give generic advice."""
         self.user_profile = profile_data.get("profile", {})
         self.assessment_complete = profile_data.get("assessment_complete", False)
         print(f"✓ Imported user profile with {len(self.user_profile)} questions")
+    
+    def generate_assessment_summary(self, responses: Dict[str, str], user_info: Optional[Dict] = None) -> Dict:
+        """Produce structured summary (overview, strengths, weaknesses, recommendations)."""
+        if not responses:
+            raise ValueError("Assessment responses are required to build a summary.")
+
+        profile_lines = [f"{question}: {answer}" for question, answer in responses.items()]
+        profile_block = "\n".join(profile_lines)
+
+        user_context = ""
+        if user_info:
+            full_name = " ".join(filter(None, [user_info.get("first_name"), user_info.get("last_name")])).strip()
+            identifier = full_name or user_info.get("email", "the company")
+            user_context = f"The company representative is {identifier}."
+
+        prompt = f"""
+You are an experienced government contracting advisor. Review the assessment notes below and write a concise summary.
+Assessment Notes:
+{profile_block}
+{user_context}
+
+Return JSON with the exact keys:
+- "overview": string (2-3 sentences describing current state)
+- "strengths": array of short bullet strings (2-5 items)
+- "weaknesses": array of short bullet strings (2-5 items)
+- "recommendations": array of practical next-step bullet strings (2-5 items)
+- "plan_of_action": object with keys "immediate", "30_days", "60_days", "90_days"; each value is an array (2-4 concise action items) that builds a phased plan
+Ensure the JSON is valid and does not include Markdown code fences.
+"""
+
+        try:
+            response = self.client.chat.completions.create(
+                model=Config.CHAT_MODEL,
+                messages=[
+                    {"role": "system", "content": "You analyze assessment responses for a GovCon advisor firm."},
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.4,
+                max_tokens=500,
+            )
+            content = response.choices[0].message.content.strip()
+        except Exception as exc:
+            print(f"OpenAI summary generation failed: {exc}")
+            return self._build_fallback_summary(responses)
+
+        try:
+            data = json.loads(content)
+        except json.JSONDecodeError:
+            # Handle code fence or extra text formats
+            if "```" in content:
+                fenced = content.split("```")
+                for block in fenced:
+                    block = block.strip()
+                    if not block:
+                        continue
+                    if block.startswith("json"):
+                        block = block.split("\n", 1)[1] if "\n" in block else ""
+                    try:
+                        data = json.loads(block)
+                        break
+                    except json.JSONDecodeError:
+                        continue
+                else:
+                    data = {}
+            else:
+                data = {}
+
+        if not isinstance(data, dict):
+            data = {}
+
+        overview = data.get("overview") if isinstance(data.get("overview"), str) else None
+        strengths = data.get("strengths") if isinstance(data.get("strengths"), list) else None
+        weaknesses = data.get("weaknesses") if isinstance(data.get("weaknesses"), list) else None
+        recommendations = data.get("recommendations") if isinstance(data.get("recommendations"), list) else None
+        plan_of_action = self._normalize_plan_of_action(data.get("plan_of_action"))
+
+        if not overview or not strengths or not weaknesses or not recommendations or not plan_of_action:
+            return self._build_fallback_summary(responses)
+
+        return {
+            "overview": overview,
+            "strengths": strengths,
+            "weaknesses": weaknesses,
+            "recommendations": recommendations,
+            "plan_of_action": plan_of_action,
+        }
+
+    def _build_fallback_summary(self, responses: Dict[str, str]) -> Dict:
+        total_questions = len(responses)
+        yes_answers = sum("yes" in answer.lower() for answer in responses.values())
+        no_answers = sum("no" in answer.lower() for answer in responses.values())
+
+        overview = (
+            "Based on the completed assessment, the company provided "
+            f"{total_questions} responses. Several capabilities appear established, "
+            "though there are areas that need further development."
+        )
+        if yes_answers > no_answers:
+            overview += " Strength-related answers outweigh gaps, indicating solid baseline readiness."
+        elif no_answers > yes_answers:
+            overview += " Responses highlight more capability gaps than strengths, suggesting focused improvements are needed."
+
+        strengths = []
+        weaknesses = []
+
+        for question, answer in responses.items():
+            answer_lower = answer.lower()
+            if any(keyword in answer_lower for keyword in ["yes", "completed", "in place", "multiple times", "solid"]):
+                strengths.append(f"{question} — {answer}")
+            elif any(keyword in answer_lower for keyword in ["no", "not", "in progress", "working on it", "limited", "lack"]):
+                weaknesses.append(f"{question} — {answer}")
+
+        if not strengths:
+            strengths.append("The assessment responses did not highlight obvious strengths, indicating an opportunity to formalize current capabilities.")
+        if not weaknesses:
+            weaknesses.append("No immediate weaknesses were identified in the responses, but continued monitoring is recommended.")
+
+        recommendations = []
+        for item in weaknesses:
+            focus_area = item.split(" — ")[0]
+            recommendations.append(f"Develop a targeted plan to improve: {focus_area}.")
+
+        if not recommendations:
+            recommendations.append("Continue reinforcing existing strengths and schedule periodic reviews to maintain momentum.")
+
+        plan_of_action = self._build_fallback_plan(recommendations)
+
+        return {
+            "overview": overview,
+            "strengths": strengths,
+            "weaknesses": weaknesses,
+            "recommendations": recommendations,
+            "plan_of_action": plan_of_action,
+        }
+
+    def _normalize_plan_of_action(self, plan_data: Optional[Dict]) -> Optional[Dict[str, List[str]]]:
+        if not isinstance(plan_data, dict):
+            return None
+        plan: Dict[str, List[str]] = {}
+        for key in ["immediate", "30_days", "60_days", "90_days"]:
+            value = plan_data.get(key)
+            items: List[str] = []
+            if isinstance(value, list):
+                for item in value:
+                    if isinstance(item, str):
+                        stripped = item.strip()
+                        if stripped:
+                            items.append(stripped)
+            elif isinstance(value, str):
+                stripped = value.strip()
+                if stripped:
+                    items.append(stripped)
+            plan[key] = items
+        if any(plan.values()):
+            return plan
+        return None
+
+    def _build_fallback_plan(self, recommendations: List[str]) -> Dict[str, List[str]]:
+        plan_keys = ["immediate", "30_days", "60_days", "90_days"]
+        plan: Dict[str, List[str]] = {key: [] for key in plan_keys}
+
+        if recommendations:
+            for idx, rec in enumerate(recommendations):
+                key = plan_keys[min(idx, len(plan_keys) - 1)]
+                plan[key].append(rec)
+        else:
+            plan["immediate"] = ["Review assessment responses and confirm priority areas."]
+            plan["30_days"] = ["Assign owners to each focus area and schedule planning sessions."]
+            plan["60_days"] = ["Implement core process improvements and track progress."]
+            plan["90_days"] = ["Evaluate outcomes and refine the go-to-market strategy."]
+
+        for key in plan_keys:
+            if not plan[key]:
+                plan[key] = ["Define specific actions for this timeframe."]
+
+        return plan
