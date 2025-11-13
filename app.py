@@ -126,6 +126,15 @@ HTML_TEMPLATE = """
             <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
             
             <div class="border-t p-4 bg-gray-50">
+                <div id="questionPrompt" class="hidden mb-3">
+                    <div class="bg-white border border-indigo-100 rounded-lg shadow-sm p-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wide text-indigo-500">Assessment Question</span>
+                            <span id="questionCounter" class="text-xs text-indigo-400"></span>
+                        </div>
+                        <p id="questionText" class="text-sm text-gray-800 mt-2 leading-relaxed"></p>
+                    </div>
+                </div>
                 <div id="inputArea" class="flex gap-2">
                     <input 
                         type="text" 
@@ -333,6 +342,9 @@ HTML_TEMPLATE = """
         const clearBtn = document.getElementById('clearBtn');
         const downloadBtn = document.getElementById('downloadBtn');
         const opportunitiesBtn = document.getElementById('opportunitiesBtn');
+        const questionPrompt = document.getElementById('questionPrompt');
+        const questionText = document.getElementById('questionText');
+        const questionCounter = document.getElementById('questionCounter');
         
         let assessmentMode = true;
         let currentQuestion = 0;
@@ -349,6 +361,22 @@ HTML_TEMPLATE = """
             `;
             messagesDiv.appendChild(div);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function setCurrentQuestion(text) {
+            if (text) {
+                questionText.textContent = text;
+                if (assessmentMode && totalQuestions > 0 && currentQuestion > 0) {
+                    questionCounter.textContent = `Question ${currentQuestion} of ${totalQuestions}`;
+                } else {
+                    questionCounter.textContent = '';
+                }
+                questionPrompt.classList.remove('hidden');
+            } else {
+                questionText.textContent = '';
+                questionCounter.textContent = '';
+                questionPrompt.classList.add('hidden');
+            }
         }
 
         function updateProgress() {
@@ -406,6 +434,7 @@ HTML_TEMPLATE = """
                     updateProgress();
                     
                     addMsg(data.next_question.question, false);
+                    setCurrentQuestion(data.next_question.question);
                     
                     if (data.next_question.options && data.next_question.options.length > 0) {
                         showOptions(data.next_question.options, data.next_question.id);
@@ -425,6 +454,7 @@ HTML_TEMPLATE = """
                     skipBtn.classList.add('hidden');
                     clearBtn.classList.remove('hidden');
                     addMsg(data.message, false);
+                    setCurrentQuestion(null);
                     buttonArea.classList.add('hidden');
                     inputArea.classList.remove('hidden');
                     downloadBtn.classList.remove('hidden');
@@ -465,6 +495,7 @@ HTML_TEMPLATE = """
             skipBtn.classList.add('hidden');
             clearBtn.classList.remove('hidden');
             addMsg(data.message, false);
+            setCurrentQuestion(null);
             buttonArea.classList.add('hidden');
             inputArea.classList.remove('hidden');
             downloadBtn.classList.remove('hidden');
@@ -476,9 +507,31 @@ HTML_TEMPLATE = """
         }
 
         async function clearChat() {
-            await fetch('/api/clear', {method: 'POST'});
-            messagesDiv.innerHTML = '';
-            location.reload();
+            try {
+                const res = await fetch('/api/clear', {method: 'POST'});
+                if (!res.ok) {
+                    let errMsg = `Unable to clear conversation (status ${res.status})`;
+                    try {
+                        const data = await res.json();
+                        if (data && data.message) {
+                            errMsg = data.message;
+                        }
+                    } catch (_) {}
+                    throw new Error(errMsg);
+                }
+
+                messagesDiv.innerHTML = '';
+                addMsg('Conversation cleared. Restarting assessment...', false);
+                clearBtn.classList.add('hidden');
+                downloadBtn.classList.add('hidden');
+                opportunitiesBtn.classList.add('hidden');
+                assessmentMode = true;
+                setCurrentQuestion(null);
+                await startAssessment();
+            } catch (error) {
+                console.error('Clear chat error:', error);
+                addMsg('Error clearing conversation: ' + error.message, false);
+            }
         }
 
         async function downloadSummary() {
@@ -637,12 +690,14 @@ HTML_TEMPLATE = """
                 downloadBtn.textContent = 'Download Assessment Summary PDF';
                 downloadBtn.classList.remove('bg-indigo-600', 'opacity-70', 'cursor-not-allowed');
                 downloadBtn.classList.add('bg-green-600');
+                setCurrentQuestion(null);
             } else if (data.first_question) {
                 totalQuestions = data.total_questions;
                 currentQuestion = 1;
                 progressBar.classList.remove('hidden');
                 updateProgress();
                 addMsg(data.first_question.question, false);
+                setCurrentQuestion(data.first_question.question);
                 if (data.first_question.options && data.first_question.options.length > 0) {
                     showOptions(data.first_question.options, data.first_question.id);
                 }
@@ -661,6 +716,7 @@ HTML_TEMPLATE = """
                 downloadBtn.classList.add('hidden');
                 opportunitiesBtn.classList.remove('hidden');
                 addMsg('Admin mode activated. You can use the chatbot without completing the assessment.', false);
+                setCurrentQuestion(null);
             }
         });
     </script>
@@ -1216,10 +1272,10 @@ def api_opportunities():
 
     days_back = request.args.get('days')
     try:
-        days_range = int(days_back) if days_back else 30
+        days_range = int(days_back) if days_back else 90
     except ValueError:
         days_range = 30
-    days_range = max(1, min(days_range, 365))
+    days_range = max(1, min(days_range, 180))
 
     today = datetime.utcnow()
     default_from = today - timedelta(days=days_range)
