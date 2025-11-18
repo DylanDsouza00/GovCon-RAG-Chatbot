@@ -45,12 +45,12 @@ You'll need the following API keys:
 
 ## Step 1: Clone/Download the Project
 
-If you have the project files already, skip to Step 2.
+Open your preferred code editor, access the terminal, and run the commands below. If you have the project files already, skip to Step 2.
 
 If cloning from a repository:
 ```bash
-git clone <repository-url>
-cd govcon-rag-chatbot
+git clone https://github.com/UMDMSISCapstone/F2025-502-Twenty39LLC.git
+cd F2025-502-Twenty39LLC
 ```
 
 ---
