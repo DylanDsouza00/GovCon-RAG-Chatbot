@@ -837,7 +837,6 @@ ADMIN_DASHBOARD_TEMPLATE = """
                 <p class="text-indigo-100 mt-2 max-w-xl">Monitor usage trends, track assessment progress, and stay on top of engagement without leaving this hub.</p>
             </div>
             <div class="flex gap-3">
-                <button onclick="goToChat()" class="px-5 py-2.5 rounded-lg bg-white/20 border border-white/30 backdrop-blur-sm text-white font-medium hover:bg-white/30 transition">Open Chat</button>
                 <button onclick="logout()" class="px-5 py-2.5 rounded-lg bg-white text-indigo-700 font-semibold shadow hover:bg-indigo-50 transition">Logout</button>
             </div>
         </div>
@@ -949,10 +948,6 @@ ADMIN_DASHBOARD_TEMPLATE = """
                 banner.textContent = err.message;
                 banner.classList.remove('hidden');
             }
-        }
-
-        function goToChat() {
-            window.location.href = '/admin/chat';
         }
 
         async function logout() {
@@ -1199,13 +1194,6 @@ def stats():
 def admin_dashboard():
     require_admin_user()
     return render_template_string(ADMIN_DASHBOARD_TEMPLATE)
-
-@app.route('/admin/chat', methods=['GET'])
-def admin_chat():
-    user = require_admin_user()
-    name = " ".join(filter(None, [user.get('first_name'), user.get('last_name')])).strip() or (user.get('email') or "Admin")
-    html = render_template_string(HTML_TEMPLATE, admin_mode=True, admin_name=name)
-    return make_response(html)
 
 @app.route('/api/admin/stats', methods=['GET'])
 def admin_stats():
